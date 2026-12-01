@@ -169,8 +169,8 @@ public class EndlessMode : MonoBehaviour
         if (diabolic) StartCoroutine(Diabolic(p.transform));
 
         CameraShake.Add(2.2f, 1.4f);
-        if (thunder == null) thunder = MakeThunder();
-        if (boom == null) boom = MakeBoom();
+        if (thunder == null) thunder = FxAssets.Clip("infinito_trueno");
+        if (boom == null) boom = FxAssets.Clip("infinito_golpe");
         audioSource.PlayOneShot(thunder, GameSettings.SfxVolume);
         audioSource.PlayOneShot(boom, GameSettings.SfxVolume);
         StartCoroutine(HitStop());
@@ -284,7 +284,7 @@ public class EndlessMode : MonoBehaviour
 
     private IEnumerator Diabolic(Transform player)
     {
-        if (riff == null) riff = MakeRiff();
+        if (riff == null) riff = FxAssets.Clip("infinito_riff");
         audioSource.PlayOneShot(riff, 1.1f * GameSettings.SfxVolume);
         threat.fontSize = 92;
         CameraShake.Add(3.5f, 1.8f);
@@ -313,64 +313,6 @@ public class EndlessMode : MonoBehaviour
         threat.fontSize = 72;
         threat.color = new Color(1f, 0.25f, 0.15f);
     }
-
-    // Riff de metal: chugs en Mi con palm mute, acentos y un acorde final que se queda sonando.
-    private static AudioClip MakeRiff()
-    {
-        const int rate = 44100;
-        float bpm = 190f, s16 = 60f / bpm / 4f;
-        // (inicio en semicorcheas, duración, nota MIDI raíz, palm mute)
-        var notes = new List<(float at, float dur, int root, bool mute)>();
-        int[] chug = { 0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14 };
-        foreach (int k in chug) notes.Add((k, 0.9f, 40, true));
-        notes.Add((3, 1f, 43, false)); notes.Add((7, 1f, 45, false)); notes.Add((11, 1f, 46, false)); notes.Add((15, 1f, 45, false));
-        foreach (int k in chug) notes.Add((16 + k, 0.9f, 40, true));
-        notes.Add((19, 1f, 48, false)); notes.Add((23, 1f, 47, false)); notes.Add((27, 2f, 46, false));
-        notes.Add((32, 18f, 40, false));   // acorde final
-        int n = (int)(rate * (s16 * 50f));
-        var d = new float[n];
-        foreach (var nt in notes)
-        {
-            int start = (int)(nt.at * s16 * rate);
-            float dur = nt.dur * s16;
-            int len = Mathf.Min(n - start, (int)(rate * (dur + (nt.mute ? 0.02f : 0.6f))));
-            float[] fs = { Mtof(nt.root), Mtof(nt.root + 7), Mtof(nt.root + 12) };
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)rate;
-                float env = nt.mute ? Mathf.Exp(-t * 26f) : Mathf.Exp(-t * (nt.dur > 10f ? 0.9f : 2.5f));
-                float x = 0f;
-                for (int j = 0; j < 3; j++)
-                {
-                    float f = fs[j] * (j == 1 ? 1.003f : 1f);
-                    x += (2f * Mathf.Repeat(f * t, 1f) - 1f) * (j == 2 ? 0.6f : 1f);
-                    x += (2f * Mathf.Repeat(f * 1.004f * t, 1f) - 1f) * 0.7f;   // segunda toma
-                }
-                d[start + i] += x * env * 0.25f;
-            }
-            if (!nt.mute || ((int)nt.at) % 4 == 0)
-                for (int i = 0; i < Mathf.Min(len, rate / 4); i++)   // bombo
-                {
-                    float t = i / (float)rate;
-                    d[start + i] += Mathf.Sin(2f * Mathf.PI * (50f + 120f * Mathf.Exp(-t * 30f)) * t) * Mathf.Exp(-t * 9f) * 0.6f;
-                }
-        }
-        // Distorsión + "gabinete" (pasabajos y pasaaltos de un polo).
-        float lp = 0f, hp = 0f, prev = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float y = (float)System.Math.Tanh(d[i] * 7f);
-            lp += (y - lp) * 0.32f;
-            hp = 0.995f * (hp + lp - prev);
-            prev = lp;
-            d[i] = Mathf.Clamp(hp * 0.85f, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create("RiffInfernal", n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
-
-    private static float Mtof(int m) => 440f * Mathf.Pow(2f, (m - 69) / 12f);
 
     private static AudioClip boom;
     private Image redPulse;
@@ -402,50 +344,6 @@ public class EndlessMode : MonoBehaviour
         redPulse.color = new Color(0.6f, 0f, 0f, 0f);
     }
 
-    // Golpe grave tipo trailer: bombo enorme + ruido sucio.
-    private static AudioClip MakeBoom()
-    {
-        const int rate = 22050;
-        int n = (int)(rate * 2.2f);
-        var d = new float[n];
-        var rng = new System.Random(21);
-        float lp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float f = Mathf.Lerp(70f, 28f, Mathf.Clamp01(t / 0.8f));
-            float sub = Mathf.Sin(2f * Mathf.PI * f * t) * Mathf.Exp(-t * 1.6f);
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * 0.08f;
-            float dirt = lp * 4f * Mathf.Exp(-t * 3f);
-            d[i] = Mathf.Clamp((float)System.Math.Tanh((sub * 1.4f + dirt) * 2.2f) * 0.9f, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create("GolpeAverno", n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
-
-    private static AudioClip MakeThunder()
-    {
-        const int rate = 22050;
-        int n = (int)(rate * 2.5f);
-        var d = new float[n];
-        var rng = new System.Random(3);
-        float lp = 0f, lp2 = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float crack = t < 0.1f ? 1f : 0f;
-            float env = Mathf.Exp(-t * 1.6f) * (0.6f + 0.4f * Mathf.PerlinNoise(t * 9f, 0f)) + crack * 0.7f;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * 0.06f;
-            lp2 += (lp - lp2) * 0.1f;
-            d[i] = Mathf.Clamp((lp2 * 7f + w * crack * 0.35f) * env, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create("TruenoAverno", n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
 }
 
 // Rayo: parpadea y se apaga rápido.

@@ -203,34 +203,11 @@ public class PillarAltar : MonoBehaviour
         light.intensity = 8f;
         lightGo.AddComponent<Debris>().fadeLight = true;
 
-        if (boom == null) boom = MakeBoom();
+        if (boom == null) boom = FxAssets.Clip("pilar_explota");
         audioSource.PlayOneShot(boom, GameSettings.SfxVolume);
     }
 
-    private static AudioClip MakeBoom()
-    {
-        const int rate = 44100;
-        int n = (int)(rate * 1.6f);
-        var d = new float[n];
-        var rng = new System.Random(5);
-        float lp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * Mathf.Lerp(0.5f, 0.04f, Mathf.Clamp01(t / 0.4f));
-            float body = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(80f, 30f, Mathf.Clamp01(t / 0.6f)) * t) * Mathf.Exp(-t * 4f);
-            // Crujidos de piedra al principio.
-            float crack = t < 0.25f && rng.NextDouble() < 0.02 ? (float)rng.NextDouble() : 0f;
-            d[i] = Mathf.Clamp((lp * 2.2f * Mathf.Exp(-t * 2.5f) + body * 0.9f + crack * 0.6f) * 0.9f, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create("PilarExplota", n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
-
     public IReadOnlyList<BossPillar> Pillars => pillars;
-    public static bool IsAwake(BossPillar p) => Awakened(p);
 }
 
 // Pedazo del pilar (o destello): se encoge y desaparece.

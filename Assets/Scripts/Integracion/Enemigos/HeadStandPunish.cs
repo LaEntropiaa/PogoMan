@@ -37,9 +37,9 @@ public class HeadStandPunish : MonoBehaviour
         audioSource.spatialBlend = 0f;
         if (zap == null)
         {
-            zap = Synth("Descarga", 0.35f, t => (Mathf.PerlinNoise(t * 900f, 0f) * 2f - 1f) * Mathf.Exp(-t * 8f) + Mathf.Sign(Mathf.Sin(t * 2f * Mathf.PI * 140f)) * 0.25f * Mathf.Exp(-t * 12f));
-            puff = Synth("Esporas", 0.5f, t => (Mathf.PerlinNoise(t * 380f, 3f) * 2f - 1f) * Mathf.Sin(Mathf.Clamp01(t / 0.5f) * Mathf.PI));
-            shake = Synth("Sacudida", 0.4f, t => Mathf.Sin(2f * Mathf.PI * (70f + 30f * Mathf.Sin(t * 60f)) * t) * Mathf.Exp(-t * 6f));
+            zap = FxAssets.Clip("castigo_descarga");
+            puff = FxAssets.Clip("castigo_esporas");
+            shake = FxAssets.Clip("castigo_sacudida");
         }
     }
 
@@ -148,14 +148,4 @@ public class HeadStandPunish : MonoBehaviour
         audioSource.PlayOneShot(clip, 0.8f * GameSettings.SfxVolume);
     }
 
-    private static AudioClip Synth(string name, float seconds, System.Func<float, float> f)
-    {
-        const int rate = 44100;
-        int n = (int)(rate * seconds);
-        var data = new float[n];
-        for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(f(i / (float)rate) * 0.7f, -1f, 1f);
-        AudioClip clip = AudioClip.Create(name, n, 1, rate, false);
-        clip.SetData(data, 0);
-        return clip;
-    }
 }
