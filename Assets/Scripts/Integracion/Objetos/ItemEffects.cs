@@ -9,7 +9,7 @@ using UnityEngine;
 //   derivado = (50 + Rondana) × (1 + Empuñaduras)      → lo usan hadas, fuego, monedas, explosiones
 //   directo  = derivado × Contrato × Taxímetro × Tapón  → solo el pisotón (se escribe cada paso físico)
 [DefaultExecutionOrder(-30)]
-public class ItemEffects : MonoBehaviour
+public partial class ItemEffects : MonoBehaviour
 {
     // ---- OBJETOSV3 ----
     public const string Compresor = "compresor_de_los_lamentos";
@@ -157,6 +157,7 @@ public class ItemEffects : MonoBehaviour
                 d *= 1f + 0.4f * Count(Taximetro) * Mathf.Clamp01((PogoJump.Instance.HorizontalSpeed - 12f) / 20f);
             if (TaponCharged) d *= 1.3f;
             if (PlayerStats.Instance != null) d *= PlayerStats.Instance.Get(PogoStat.PogoDamage);
+            d *= NewtonFactor;
             return d;
         }
     }
@@ -186,9 +187,11 @@ public class ItemEffects : MonoBehaviour
         EnemyTracker.Killed -= OnKilled;
         SpitAttack.VolleyFired -= OnVolley;
         PlayerVitals.HealthLost -= OnHealthLost;
+        PlayerVitals.HealthLost -= OnHealthLost29;
         Chest.AnyOpened -= OnChestOpened;
         if (inventory != null)
             inventory.ItemAdded -= OnItemAdded;
+        OnDestroy29();
     }
 
     private void Start()
@@ -215,6 +218,7 @@ public class ItemEffects : MonoBehaviour
         EnemyTracker.Killed += OnKilled;
         SpitAttack.VolleyFired += OnVolley;
         PlayerVitals.HealthLost += OnHealthLost;
+        PlayerVitals.HealthLost += OnHealthLost29;
         Chest.AnyOpened += OnChestOpened;
         if (PogoJump.Instance != null)
         {
@@ -228,6 +232,7 @@ public class ItemEffects : MonoBehaviour
             PogoAbilities.Instance.DashEnded += OnDashEnded;
         }
 
+        Start29();
         TimeStop.Configure(font, zaWarudoClip != null ? zaWarudoClip : timeStopClip, clockLoopClip, timeResumeClip, fxMaterial);
     }
 
@@ -259,6 +264,12 @@ public class ItemEffects : MonoBehaviour
             case Botiquin:
             case AguaBendita:
                 return PlayerVitals.Instance == null || PlayerVitals.Instance.NoShieldNoRegen == false;
+            // Sin escudo no sirven el Vidrio ni el Párpado; sin regeneración, el Diamante.
+            case Vidrio:
+            case Parpado:
+                return PlayerVitals.Instance == null || PlayerVitals.Instance.NoShieldNoRegen == false;
+            case Diamante:
+                return PlayerVitals.Instance == null || (!PlayerVitals.Instance.NoShieldNoRegen && !PlayerVitals.Instance.NoRegen);
             default:
                 return true;
         }
@@ -327,6 +338,7 @@ public class ItemEffects : MonoBehaviour
                 break;
         }
 
+        OnItemAdded29(item, count);
         if (item.active)
             ItemActives.Instance?.Register(item);
     }
@@ -343,6 +355,7 @@ public class ItemEffects : MonoBehaviour
         bool grounded = PogoBridge.IsGrounded(player);
         if (grounded && !wasGrounded)
             OnLanded();
+        Fixed29(grounded);
         wasGrounded = grounded;
     }
 
@@ -362,11 +375,13 @@ public class ItemEffects : MonoBehaviour
             ItemActives.Instance?.TimbreLanded(Feet);
         if (Count(Escrituras) > 0 && ++landings % 4 == 0)
             Tombstones(Feet);
+        Landed29();
     }
 
     private void Update()
     {
         if (TimeStop.Active) return;
+        Update29();
 
         // Escapulario: recarga de una en una.
         int max = Count(Escapulario);
@@ -402,7 +417,7 @@ public class ItemEffects : MonoBehaviour
         ItemDefinition estampita = null;
         foreach (ItemDefinition item in inventory.Items)
             if (item.id == Estampita) estampita = item;
-        if (estampita == null || !inventory.Remove(estampita)) return false;
+        if (estampita == null || !inventory.Remove(estampita)) return TrySurvive29();
         TimeStop.Begin(timeStopDuration, player != null ? player.transform.position : Vector3.zero);
         return true;
     }
@@ -435,6 +450,7 @@ public class ItemEffects : MonoBehaviour
     // ------------------------------------------------------------------ golpes y muertes
     private void OnStompHit(EnemyTracker enemy, float damage)
     {
+        Stomp29(enemy, damage);
         if (Count(Resorte) > 0)
             PogoJump.Instance?.RefillAirJumps();
 
@@ -453,6 +469,7 @@ public class ItemEffects : MonoBehaviour
     private void OnKilled(EnemyTracker enemy, HitSource source)
     {
         if (enemy == null) return;
+        Killed29(enemy, source);
         if (source == HitSource.Stomp)
         {
             int n = Count(Limosnero);
@@ -487,6 +504,7 @@ public class ItemEffects : MonoBehaviour
     // Salsa de la Casa: cada quinta salva el proyectil central lleva salpicadura extra.
     private void OnVolley(SpitProjectile central)
     {
+        Volley29(central);
         int n = Count(Salsa);
         if (n <= 0) return;
         volleyCounter++;
@@ -512,6 +530,7 @@ public class ItemEffects : MonoBehaviour
 
     private void OnAirJumped()
     {
+        AirJump29();
         int n = Count(Ficha);
         if (n <= 0) return;
         TokenDrop.Fire(Feet, PogoDamage * (0.45f + 0.15f * n), coinMaterial, fxMaterial);
@@ -519,6 +538,7 @@ public class ItemEffects : MonoBehaviour
 
     private void OnDashStarted(Vector3 at)
     {
+        DashStarted29(at);
         if (Count(Cerillos) > 0)
             FireZone.Spawn(GroundAt(at), 1.1f, 1.5f + 0.5f * Count(Cerillos), PogoDamage * 0.1f, fxMaterial);
 
@@ -531,6 +551,7 @@ public class ItemEffects : MonoBehaviour
 
     private void OnDashEnded(Vector3 at)
     {
+        DashEnded29(at);
         int n = Count(Cerillos);
         if (n <= 0) return;
         float dur = 1.5f + 0.5f * n;

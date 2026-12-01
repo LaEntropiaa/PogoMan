@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // Todas funcionan igual: picas la tecla, sale el ataque y empieza la recarga.
 // En el HUD (abajo a la derecha) cada una muestra su ícono, su tecla, la recarga en círculo,
 // los segundos que faltan y, si aplica, sus cargas o el tiempo que le queda activa.
-public class ItemActives : MonoBehaviour
+public partial class ItemActives : MonoBehaviour
 {
     public static ItemActives Instance { get; private set; }
     public const int MaxSlots = 6;
@@ -153,6 +153,7 @@ public class ItemActives : MonoBehaviour
             case ItemEffects.Matraca: ChargedSpit(s); break;
             case ItemEffects.Timbre: StartTimbre(s); break;
             case ItemEffects.Pinata: ThrowPinata(s); break;
+            default: Press29(s); break;
         }
     }
 

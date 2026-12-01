@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: resorte_del_envidioso
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: resorte_del_envidioso
+  displayName: Resorte del Envidioso
+  description: "Cada 3 pisotones a demonios chicos: el pisado sale volando y al caer aplasta 3 m por 70 % del da\xF1o del pogo."
+  quote: El demonio vio tu pogo y quiso uno igual. Ahora brinca... directo hacia sus compas.
+  icon: {fileID: 21300000, guid: ac860f5db1e61ebf79f35f2e6f1bbfde, type: 3}
+  weight: 1
+  rarity: 1
+  maxCopies: 0
+  active: 0
+  cursed: 0

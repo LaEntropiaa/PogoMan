@@ -34,8 +34,8 @@ public class DevilBoss : Enemy
     [SerializeField] private int miniBossesPerHorde = 1;
 
     [Header("Bolas de fuego")]
-    [SerializeField] private float fireballInterval = 0.75f;   // ataca al doble de ritmo
-    [SerializeField] private float enragedFireballInterval = 0.45f;
+    [SerializeField] private float fireballInterval = 0.83f;   // fase 1: ritmo ×0.9 (antes 0.75)
+    [SerializeField] private float enragedFireballInterval = 0.5f;
     [SerializeField] private float fireballDamage = 20f;
 
     [Header("Lluvia de magia (cada pocas bolas)")]
@@ -58,7 +58,7 @@ public class DevilBoss : Enemy
     [SerializeField] private float kneelColliderHeight = 0.55f;
 
     [Header("Ataques especiales")]
-    [SerializeField] private float specialInterval = 1.7f;
+    [SerializeField] private float specialInterval = 1.89f;
     [SerializeField] private float pillarDamage = 24f;
     [SerializeField] private float ringDamage = 20f;
     [SerializeField] private float diveDamage = 30f;
@@ -68,7 +68,7 @@ public class DevilBoss : Enemy
     [SerializeField] private float surviveTime = 10f;
     [SerializeField] private float enrageTime = 3.2f;
     [Tooltip("En la furia todo va más rápido (multiplica las recargas).")]
-    [SerializeField] private float furyCooldownFactor = 1.1f;   // furia: ataca a la mitad de ritmo que antes (0.55)
+    [SerializeField] private float furyCooldownFactor = 1.98f;   // furia: otra vez a la mitad de ritmo (era 1.1, antes 0.55)
     [SerializeField] private int furyFlyers = 4;
 
     // ---- Estado público (HUD) ----

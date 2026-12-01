@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: caja_de_musica_descompuesta
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: caja_de_musica_descompuesta
+  displayName: "Caja de M\xFAsica Descompuesta"
+  description: "Cada 4 pisotones: la caja repite los cuatro golpes en sus lugares al 60 % del da\xF1o del pogo (+20 % por copia)."
+  quote: "Solo se sabe una canci\xF3n y est\xE1 desafinada. Pero a los demonios les pega igual."
+  icon: {fileID: 21300000, guid: e7c823ef566df10b2b6868684e0c9f98, type: 3}
+  weight: 1
+  rarity: 3
+  maxCopies: 0
+  active: 0
+  cursed: 0
