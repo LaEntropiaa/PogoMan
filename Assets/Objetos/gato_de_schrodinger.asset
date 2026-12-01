@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: gato_de_schrodinger
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: gato_de_schrodinger
-  displayName: "Gato de Schr\xF6dinger"
+  displayName: Gato de Schrodinger
   description: "Golpe mortal: 50 % de quedar con 1 de vida y 1.5 s invencible (+10 % por copia, m\xE1x. 80 %). Se recarga en 20 s."
   quote: "Mientras nadie abra la caja est\xE1s vivo y muerto. El gato tampoco sabe, y la neta ya le da igual."
   icon: {fileID: 21300000, guid: 26861bb7160dc72148bd0022140a24bf, type: 3}
