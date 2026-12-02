@@ -73,7 +73,12 @@ public class GeyserFx : MonoBehaviour
         glow.range = 7f;
         glow.shadows = LightShadows.None;
 
-        if (bubbleLoop == null) MakeSounds();
+        if (bubbleLoop == null)
+        {
+            bubbleLoop = FxAssets.Clip("geiser_borbotea");
+            eruptClip = FxAssets.Clip("geiser_erupcion");
+            puffClip = FxAssets.Clip("geiser_chorrito");
+        }
         loop = gameObject.AddComponent<AudioSource>();
         loop.clip = bubbleLoop;
         loop.loop = true;
@@ -163,62 +168,4 @@ public class GeyserFx : MonoBehaviour
         loop.volume = 0.35f * GameSettings.SfxVolume;
     }
 
-    // ---- Sonidos sintetizados ----
-    private static void MakeSounds()
-    {
-        const int rate = 22050;
-        var rng = new System.Random(9);
-
-        // Borboteo en bucle (4 s): ruido grave + burbujas que suben de tono.
-        int n = rate * 4;
-        var d = new float[n];
-        float lp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * 0.03f;
-            d[i] = lp * 1.6f;
-        }
-        for (int k = 0; k < 40; k++)
-        {
-            int start = rng.Next(0, n - rate / 5);
-            float f0 = 180f + (float)rng.NextDouble() * 320f;
-            int len = rate / 12 + rng.Next(0, rate / 12);
-            for (int i = 0; i < len; i++)
-            {
-                float t = i / (float)rate;
-                d[start + i] += Mathf.Sin(2f * Mathf.PI * f0 * (1f + t * 6f) * t) * Mathf.Exp(-t * 30f) * 0.35f;
-            }
-        }
-        // Que el bucle no truene: entra y sale suave en los extremos.
-        for (int i = 0; i < rate / 10; i++) { float k = i / (rate / 10f); d[i] *= k; d[n - 1 - i] *= k; }
-        bubbleLoop = AudioClip.Create("GeiserBorbotea", n, 1, rate, false);
-        bubbleLoop.SetData(d, 0);
-
-        eruptClip = Whoosh("GeiserErupcion", 1.6f, rate, rng, 1f);
-        puffClip = Whoosh("GeiserChorrito", 0.6f, rate, rng, 0.6f);
-    }
-
-    // Chorro de agua a presión: ruido que sube de brillo, golpe grave y gotas que caen.
-    private static AudioClip Whoosh(string name, float seconds, int rate, System.Random rng, float strength)
-    {
-        int n = (int)(rate * seconds);
-        var d = new float[n];
-        float lp = 0f, lp2 = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            float cut = Mathf.Lerp(0.05f, 0.5f, Mathf.Clamp01(t / 0.15f)) * Mathf.Lerp(1f, 0.2f, Mathf.Clamp01(t / seconds));
-            lp += (w - lp) * cut;
-            lp2 += (lp - lp2) * 0.5f;
-            float env = Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 2.8f / seconds);
-            float thump = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(90f, 40f, Mathf.Clamp01(t / 0.3f)) * t) * Mathf.Exp(-t * 10f) * strength;
-            float drip = t > seconds * 0.4f && rng.NextDouble() < 0.0015 ? 0.5f : 0f;
-            d[i] = Mathf.Clamp((lp2 * 1.5f * env + thump * 0.8f + drip) * 0.8f, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create(name, n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
 }

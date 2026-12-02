@@ -81,6 +81,20 @@ public class DamageNumbers : MonoBehaviour
             instance.Spawn(worldPosition, amount, kind);
     }
 
+    // Texto libre flotante (avisos de objetos: "/kill @e", "¡DIN DON!"...).
+    public static void ShowText(Vector3 worldPosition, string message, Color color)
+    {
+        if (instance == null) return;
+        instance.Spawn(worldPosition, 0f, DamageKind.Blocked);
+        Item item = instance.lastSpawned;
+        if (item == null) return;
+        item.text.text = message;
+        item.text.fontSize = 40;
+        item.color = color;
+    }
+
+    private Item lastSpawned;
+
     private void Spawn(Vector3 world, float amount, DamageKind kind)
     {
         Item item = items.Find(i => !i.active);
@@ -99,6 +113,7 @@ public class DamageNumbers : MonoBehaviour
         item.age = 0f;
         item.kind = kind;
         item.active = true;
+        lastSpawned = item;
 
         switch (kind)
         {

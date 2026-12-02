@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: tableta_de_comandos
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: tableta_de_comandos
+  displayName: Tableta de Comandos
+  description: "Cada 90 s: elimina a los demonios normales a 8 m (cada copia le quita 15 s, m\xEDn. 45 s). No afecta jefes ni \xE9lites."
+  quote: /kill @e[type=demonio,distance=..8]. El infierno no tiene anticheat.
+  icon: {fileID: 21300000, guid: 7e549c820ccd923dcad199f649a16474, type: 3}
+  weight: 1
+  rarity: 3
+  maxCopies: 0
+  active: 0
+  cursed: 0

@@ -30,6 +30,9 @@ public class PlayerVitals : MonoBehaviour
     public float TotalShield => Shield + BonusShield;
     // Mientras sea mayor que Time.time no recibe daño (lo usa el dash).
     public float InvulnerableUntil { get; set; }
+    // Máscara de Piedra: sin regeneración pasiva (pero con escudo).
+    public bool NoRegen { get; set; }
+    public static event System.Action ShieldBroken;
     // Tope global: el escudo no pasa del 60 % de la vida máxima.
     public float MaxShield => NoShieldNoRegen || PlayerStats.Instance == null ? 0f
         : Mathf.Min(PlayerStats.Instance.Get(PogoStat.Shield), 0.6f * PogoBridge.MaxHealth(player));
@@ -77,7 +80,7 @@ public class PlayerVitals : MonoBehaviour
 
         // Regeneración (lo que sobra puede volverse escudo con el Botiquín)
         float max = PogoBridge.MaxHealth(player);
-        float regen = NoShieldNoRegen ? 0f : stats.Get(PogoStat.Regeneration);
+        float regen = NoShieldNoRegen || NoRegen ? 0f : stats.Get(PogoStat.Regeneration);
         if (regen > 0f)
             health = HealInternal(health, max, regen * Time.deltaTime);
 
@@ -151,6 +154,7 @@ public class PlayerVitals : MonoBehaviour
             {
                 DamageNumbers.Show(target.transform.position + Vector3.up * 1.6f, absorbed, DamageKind.Shield);
                 bool broke = v.Shield <= 0.01f;
+                if (broke) ShieldBroken?.Invoke();
                 AudioClip clip = broke ? ShieldBreakClip : ShieldHitClip;
                 if (clip != null)
                 {

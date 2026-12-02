@@ -61,6 +61,12 @@ public class SpitAttack : MonoBehaviour
             StoredVolleys = Mathf.Min(4, StoredVolleys + 1);   // solo salvas que habrías disparado
             return;
         }
+        ItemEffects fx = ItemEffects.Instance;
+        if (fx != null && fx.ParpadoHolding)
+        {
+            StoredVolleys = Mathf.Min(fx.ParpadoCapacity, StoredVolleys + 1);   // Párpado de Latón
+            return;
+        }
         Fire(mouth, target, stats, range);
     }
 

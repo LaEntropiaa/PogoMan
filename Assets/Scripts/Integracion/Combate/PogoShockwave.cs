@@ -62,7 +62,7 @@ public class PogoShockwave : MonoBehaviour
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
-        if (thump == null) thump = MakeThump();
+        if (thump == null) thump = FxAssets.Clip("onda_pogo");
     }
 
     private void OnDestroy()
@@ -127,26 +127,6 @@ public class PogoShockwave : MonoBehaviour
         }
     }
 
-    // Golpe grave sintetizado (no necesita archivo de audio).
-    private static AudioClip MakeThump()
-    {
-        const int rate = 44100;
-        int n = (int)(rate * 0.45f);
-        var data = new float[n];
-        var rng = new System.Random(7);
-        float noise = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float env = Mathf.Exp(-t * 9f);
-            float freq = Mathf.Lerp(95f, 38f, Mathf.Clamp01(t / 0.3f));
-            noise = noise * 0.92f + ((float)rng.NextDouble() * 2f - 1f) * 0.08f;   // ruido grave (tierra)
-            data[i] = (Mathf.Sin(2f * Mathf.PI * freq * t) * 0.85f + noise * 2.2f * Mathf.Exp(-t * 14f)) * env;
-        }
-        AudioClip clip = AudioClip.Create("OndaPogo", n, 1, rate, false);
-        clip.SetData(data, 0);
-        return clip;
-    }
 }
 
 // Un aro de la onda: se expande por el suelo, daña a cada demonio una vez al alcanzarlo y se desvanece.

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: clavo_de_regreso
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: clavo_de_regreso
+  displayName: Clavo de Regreso
+  description: "Activa: marca tu posici\xF3n y tu impulso. Vuelve a presionar antes de 4 s para regresar ah\xED con ese impulso. Recarga 16 s."
+  quote: "Viajar en el tiempo con un clavo oxidado. Ponte la antitet\xE1nica antes de regresar."
+  icon: {fileID: 21300000, guid: 21f85b9acaf292b6994b1f5af29b5954, type: 3}
+  weight: 1
+  rarity: 2
+  maxCopies: 0
+  active: 1
+  cursed: 0

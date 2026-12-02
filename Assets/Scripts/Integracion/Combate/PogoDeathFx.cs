@@ -74,7 +74,7 @@ public class PogoDeathFx : MonoBehaviour
 
     private IEnumerator Die()
     {
-        if (sizzle == null) MakeSounds();
+        if (sizzle == null) { sizzle = FxAssets.Clip("muerte_chisporroteo"); splat = FxAssets.Clip("muerte_splash"); }
 
         // ---- 1. Cámara lenta y sangre ----
         Time.timeScale = 0.35f;
@@ -329,37 +329,4 @@ public class PogoDeathFx : MonoBehaviour
         Destroy(spring, 12f);
     }
 
-    // ---- Sonidos sintetizados ----
-    private static void MakeSounds()
-    {
-        const int rate = 22050;
-        var rng = new System.Random(13);
-        int n = rate * 2;
-        var d = new float[n];
-        float lp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * 0.35f;
-            float crackle = rng.NextDouble() < 0.004 ? ((float)rng.NextDouble() * 2f - 1f) * 0.9f : 0f;
-            d[i] = Mathf.Clamp((w - lp) * 0.35f * Mathf.Clamp01(t / 0.1f) * Mathf.Exp(-t * 0.9f) + crackle, -1f, 1f);
-        }
-        sizzle = AudioClip.Create("Chisporroteo", n, 1, rate, false);
-        sizzle.SetData(d, 0);
-
-        n = (int)(rate * 0.7f);
-        d = new float[n];
-        lp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            lp += (w - lp) * 0.08f;
-            float thud = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(120f, 45f, t / 0.3f) * t) * Mathf.Exp(-t * 12f);
-            d[i] = Mathf.Clamp((lp * 3f * Mathf.Exp(-t * 7f) + thud) * 0.9f, -1f, 1f);
-        }
-        splat = AudioClip.Create("Splash", n, 1, rate, false);
-        splat.SetData(d, 0);
-    }
 }

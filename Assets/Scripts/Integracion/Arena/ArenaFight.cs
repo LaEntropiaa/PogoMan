@@ -180,22 +180,7 @@ public class ArenaFight : MonoBehaviour
 
     private void PlayVoice(float pitch)
     {
-        if (voiceBlip == null)
-        {
-            const int rate = 44100;
-            int n = rate / 14;
-            var data = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)rate;
-                float env = Mathf.Sin(Mathf.PI * i / n);
-                // Vocal "a" gruesa: fundamental + formantes aproximados.
-                data[i] = env * (Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.6f + Mathf.Sin(2f * Mathf.PI * 760f * t) * 0.25f * Mathf.Sin(2f * Mathf.PI * 110f * t)
-                    + Mathf.Sin(2f * Mathf.PI * 1150f * t) * 0.12f) * 0.8f;
-            }
-            voiceBlip = AudioClip.Create("VozDiablo", n, 1, rate, false);
-            voiceBlip.SetData(data, 0);
-        }
+        if (voiceBlip == null) voiceBlip = FxAssets.Clip("diablo_voz");
         Play(voiceBlip, pitch * 2f, 0.55f);
     }
 

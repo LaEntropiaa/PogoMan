@@ -10,28 +10,7 @@ public static class AttackFx
     private enum Kind { Fire, Smoke, Sparks, Dust, Magic, Scorch }
 
     private static readonly ParticleSystem[] systems = new ParticleSystem[6];
-    private static Texture2D soft;
     private static Material additive, alpha;
-
-    // Textura redonda y suave (con escalones: sigue viéndose pixel).
-    private static Texture2D Soft()
-    {
-        if (soft != null) return soft;
-        const int n = 32;
-        soft = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        var px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
-                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
-                a = Mathf.Floor(a * a * 6f) / 5f;
-                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
-            }
-        soft.SetPixels(px);
-        soft.Apply();
-        return soft;
-    }
 
     private static Material Mat(bool add)
     {
@@ -40,7 +19,7 @@ public static class AttackFx
         if (add && additive != null) return additive;
         if (!add && alpha != null) return alpha;
         var m = new Material(baseMat) { name = add ? "AtaqueAditivo" : "AtaqueAlfa" };
-        m.SetTexture("_BaseMap", Soft());
+        m.SetTexture("_BaseMap", FxAssets.Texture("particula_suave"));
         m.SetColor("_BaseColor", Color.white);
         if (!add)
         {

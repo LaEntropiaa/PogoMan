@@ -33,8 +33,8 @@ public class FloatingRocks : MonoBehaviour
     private static void EnsureMaterials(Material template)
     {
         if (rockMat != null) return;
-        Texture2D tex = RockTexture(64, false);
-        Texture2D emi = RockTexture(64, true);
+        Texture2D tex = FxAssets.Texture("roca_base");
+        Texture2D emi = FxAssets.Texture("roca_emision");
         // Copia de un material del mapa (URP Lit ya incluido en el juego) con la textura de roca.
         rockMat = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
         rockMat.name = "RocaFlotante";
@@ -50,47 +50,6 @@ public class FloatingRocks : MonoBehaviour
         topMat.SetTextureScale("_BaseMap", new Vector2(2f, 2f));
         topMat.SetColor("_BaseColor", new Color(1.05f, 0.95f, 0.9f));
         topMat.SetColor("_EmissionColor", new Color(1f, 0.3f, 0.05f) * 0.35f);
-    }
-
-    // Piedra en pixel art: estratos horizontales, manchas, bordes oscuros y grietas (la máscara de emisión).
-    private static Texture2D RockTexture(int n, bool emission)
-    {
-        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-        var px = new Color[n * n];
-        Color[] palette =
-        {
-            new Color(0.16f, 0.11f, 0.13f), new Color(0.24f, 0.16f, 0.17f), new Color(0.33f, 0.22f, 0.21f),
-            new Color(0.42f, 0.29f, 0.25f), new Color(0.52f, 0.37f, 0.3f),
-        };
-        var rng = new System.Random(42);
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float u = x / (float)n, v = y / (float)n;
-                float strata = Mathf.Sin(v * Mathf.PI * 2f * 5f + Mathf.Sin(u * Mathf.PI * 2f * 2f) * 1.2f) * 0.5f + 0.5f;
-                float noise = Tile(u, v, 6f) * 0.6f + Tile(u, v, 14f) * 0.4f;
-                float h = strata * 0.45f + noise * 0.55f;
-                int idx = Mathf.Clamp(Mathf.FloorToInt(h * palette.Length), 0, palette.Length - 1);
-                Color c = palette[idx];
-                // Grietas: líneas finas donde el ruido cruza un umbral.
-                float crack = Mathf.Abs(Tile(u + 0.31f, v + 0.17f, 5f) - 0.5f);
-                bool isCrack = crack < 0.014f;
-                if (isCrack) c = new Color(0.08f, 0.04f, 0.05f);
-                if (rng.NextDouble() < 0.03) c *= 1.25f;   // brillitos de mineral
-                px[y * n + x] = emission ? (isCrack && Tile(u, v, 3f) > 0.58f ? Color.white : Color.black) : c;
-            }
-        tex.SetPixels(px);
-        tex.Apply();
-        return tex;
-    }
-
-    // Ruido que se repite sin costura (para que la textura haga mosaico).
-    private static float Tile(float u, float v, float freq)
-    {
-        float a = u * Mathf.PI * 2f, b = v * Mathf.PI * 2f;
-        float x = Mathf.Cos(a) * freq / 6.28f, y = Mathf.Sin(a) * freq / 6.28f;
-        float z = Mathf.Cos(b) * freq / 6.28f, w = Mathf.Sin(b) * freq / 6.28f;
-        return (Mathf.PerlinNoise(x + 10f + z * 1.7f, y + 20f + w * 1.3f) + Mathf.PerlinNoise(z + 30f + x * 0.9f, w + 40f + y * 1.1f)) * 0.5f;
     }
 
     // ------------------------------------------------------------------ roca colgante

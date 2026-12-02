@@ -18,22 +18,13 @@ public class FancyBar : MonoBehaviour
     private float value = 1f, lag = 1f;
     private float lagSpeed = 0.35f;
 
-    private static Sprite white;
-    private static Sprite White()
-    {
-        if (white != null) return white;
-        var tex = new Texture2D(2, 2) { filterMode = FilterMode.Point };
-        tex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
-        tex.Apply();
-        return white = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
-    }
 
     public static Image Img(string name, Transform parent, Color c)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
         var img = go.AddComponent<Image>();
-        img.sprite = White();
+        img.sprite = FxAssets.White;
         img.color = c;
         img.raycastTarget = false;
         return img;

@@ -31,7 +31,6 @@ public class MenuEpicFx : MonoBehaviour
     private readonly List<RectTransform> rows = new List<RectTransform>();
     private readonly List<Graphic> mineRow = new List<Graphic>();
 
-    private static Sprite white, raySprite, vignetteSprite;
 
     private void Start()
     {
@@ -73,61 +72,6 @@ public class MenuEpicFx : MonoBehaviour
         BuildTagline();
     }
 
-    // ------------------------------------------------------------------ sprites hechos en código
-    private static Sprite White()
-    {
-        if (white == null)
-        {
-            var tex = new Texture2D(2, 2) { filterMode = FilterMode.Point };
-            tex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
-            tex.Apply();
-            white = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
-        }
-        return white;
-    }
-
-    // Rayos de fuego en baja resolución (se ven pixelados a propósito).
-    private static Sprite Rays()
-    {
-        if (raySprite != null) return raySprite;
-        const int n = 96;
-        var tex = new Texture2D(n, n) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        var px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.Atan2(dy, dx);
-                float ray = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 8f)), 14f) * (0.6f + 0.4f * Mathf.Abs(Mathf.Cos(a * 3f)));
-                float fall = Mathf.Clamp01(1f - r);
-                float v = Mathf.Clamp01(ray * fall * fall * 1.2f + Mathf.Clamp01(0.45f - r) * 0.9f);
-                v = Mathf.Floor(v * 5f) / 5f;   // en escalones, tipo pixel art
-                px[y * n + x] = new Color(1f, 1f, 1f, v);
-            }
-        tex.SetPixels(px);
-        tex.Apply();
-        return raySprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
-    }
-
-    private static Sprite Vignette()
-    {
-        if (vignetteSprite != null) return vignetteSprite;
-        const int n = 64;
-        var tex = new Texture2D(n, n) { wrapMode = TextureWrapMode.Clamp };
-        var px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
-                float r = Mathf.Sqrt(dx * dx * 0.8f + dy * dy);
-                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (r - 0.55f) / 0.75f));
-            }
-        tex.SetPixels(px);
-        tex.Apply();
-        return vignetteSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
-    }
-
     private Image Img(string name, Transform parent, Sprite sprite, Color c)
     {
         var go = new GameObject(name, typeof(RectTransform));
@@ -154,13 +98,13 @@ public class MenuEpicFx : MonoBehaviour
         layer.anchorMin = Vector2.zero; layer.anchorMax = Vector2.one; layer.offsetMin = layer.offsetMax = Vector2.zero;
         layer.SetSiblingIndex(0);   // detrás de todo lo demás del menú (pero encima del fondo 3D)
 
-        vignette = Img("Vineta", layer, Vignette(), new Color(0.12f, 0f, 0f, 0.75f));
+        vignette = Img("Vineta", layer, FxAssets.Sprite("menu_vineta"), new Color(0.12f, 0f, 0f, 0.75f));
         Stretch(vignette);
 
         embers = new Ember[EmberCount];
         for (int i = 0; i < EmberCount; i++)
         {
-            Image img = Img("Brasa", layer, White(), Color.clear);
+            Image img = Img("Brasa", layer, FxAssets.White, Color.clear);
             embers[i].img = img;
             embers[i].rect = img.rectTransform;
             Respawn(ref embers[i], true);
@@ -169,7 +113,7 @@ public class MenuEpicFx : MonoBehaviour
         // Rayos detrás del logo.
         if (logo != null)
         {
-            Image r = Img("RayosLogo", logo.parent, Rays(), new Color(1f, 0.45f, 0.1f, 1f));
+            Image r = Img("RayosLogo", logo.parent, FxAssets.Sprite("menu_rayos"), new Color(1f, 0.45f, 0.1f, 1f));
             rays = r.rectTransform;
             rays.anchorMin = logo.anchorMin; rays.anchorMax = logo.anchorMax; rays.pivot = new Vector2(0.5f, 0.5f);
             rays.SetSiblingIndex(logo.GetSiblingIndex());
@@ -252,15 +196,15 @@ public class MenuEpicFx : MonoBehaviour
         boardGroup.blocksRaycasts = false;
 
         // Marco de pixel: borde naranja, borde oscuro y fondo.
-        Stretch(Img("Borde", board, White(), new Color(0.95f, 0.45f, 0.1f, 0.95f)));
-        RectTransform inner = Stretch(Img("BordeOscuro", board, White(), new Color(0.2f, 0.02f, 0.02f, 1f)));
+        Stretch(Img("Borde", board, FxAssets.White, new Color(0.95f, 0.45f, 0.1f, 0.95f)));
+        RectTransform inner = Stretch(Img("BordeOscuro", board, FxAssets.White, new Color(0.2f, 0.02f, 0.02f, 1f)));
         inner.offsetMin = new Vector2(6f, 6f); inner.offsetMax = new Vector2(-6f, -6f);
-        RectTransform bg = Stretch(Img("Fondo", board, White(), new Color(0.07f, 0.01f, 0.02f, 0.86f)));
+        RectTransform bg = Stretch(Img("Fondo", board, FxAssets.White, new Color(0.07f, 0.01f, 0.02f, 0.86f)));
         bg.offsetMin = new Vector2(12f, 12f); bg.offsetMax = new Vector2(-12f, -12f);
         // Esquinas (cuadritos de pixel).
         foreach (Vector2 c in new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) })
         {
-            RectTransform k = Img("Esquina", board, White(), new Color(1f, 0.8f, 0.3f)).rectTransform;
+            RectTransform k = Img("Esquina", board, FxAssets.White, new Color(1f, 0.8f, 0.3f)).rectTransform;
             k.anchorMin = k.anchorMax = c; k.pivot = new Vector2(0.5f, 0.5f);
             k.sizeDelta = new Vector2(18f, 18f);
         }
@@ -320,7 +264,7 @@ public class MenuEpicFx : MonoBehaviour
         Color c = place == 1 ? new Color(1f, 0.82f, 0.25f) : isMine ? new Color(0.55f, 1f, 0.55f) : new Color(1f, 0.9f, 0.82f);
         if (place <= 3 || isMine)
         {
-            Image strip = Img("Franja", row, White(), place == 1 ? new Color(1f, 0.6f, 0.1f, 0.22f) : isMine ? new Color(0.2f, 1f, 0.3f, 0.16f) : new Color(1f, 0.4f, 0.2f, 0.1f));
+            Image strip = Img("Franja", row, FxAssets.White, place == 1 ? new Color(1f, 0.6f, 0.1f, 0.22f) : isMine ? new Color(0.2f, 1f, 0.3f, 0.16f) : new Color(1f, 0.4f, 0.2f, 0.1f));
             Stretch(strip);
             if (isMine) mineRow.Add(strip);
         }

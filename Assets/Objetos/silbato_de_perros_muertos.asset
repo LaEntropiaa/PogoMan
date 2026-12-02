@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: silbato_de_perros_muertos
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: silbato_de_perros_muertos
+  displayName: Silbato de Perros Muertos
+  description: "Cada 6 s, el escupitajo marca a un demonio. Si tu onda lo alcanza, \xE9l suelta otra onda al 60 % del da\xF1o."
+  quote: Solo lo escuchan los perros que ya cruzaron el Estigia. Y vienen moviendo la cola.
+  icon: {fileID: 21300000, guid: bb22b1bb5721a7b4a819c300a74e8703, type: 3}
+  weight: 1
+  rarity: 1
+  maxCopies: 0
+  active: 0
+  cursed: 0

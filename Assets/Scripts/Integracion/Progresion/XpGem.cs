@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Gema de experiencia que sueltan los enemigos. Se queda en el piso hasta que
-// Pogoman pasa cerca (radio de recogida); entonces vuela hacia él.
+// Orbe de experiencia (estilo Minecraft) que sueltan los enemigos. Se queda en el piso hasta que
+// Pogoman pasa cerca (radio de recogida); entonces vuela hacia él. Es un sprite pixel que siempre mira a la cámara.
 public class XpGem : MonoBehaviour
 {
     public static readonly List<XpGem> All = new List<XpGem>();
@@ -11,8 +11,9 @@ public class XpGem : MonoBehaviour
     public static XpGem Prefab;
     public static AudioClip PickupClip;
 
-    [Tooltip("Materiales por valor: 1, 5 y 25 de XP.")]
-    [SerializeField] private Material[] tierMaterials;
+    [Tooltip("Sprites por valor: 1, 5 y 25 de XP (chico, medio, grande).")]
+    [SerializeField] private Sprite[] tierSprites;
+    [SerializeField] private float size = 0.45f;
     [SerializeField] private float maxGems = 400;
     [SerializeField] private float magnetAcceleration = 70f;
     [SerializeField] private float maxSpeed = 32f;
@@ -27,7 +28,8 @@ public class XpGem : MonoBehaviour
     private bool attracted;
     private float bobOffset;
     private Vector3 restPosition;
-    private MeshRenderer meshRenderer;
+    private SpriteRenderer sprite;
+    private static Camera cam;
 
     public static void Drop(Vector3 position, float value)
     {
@@ -47,7 +49,7 @@ public class XpGem : MonoBehaviour
         gem.SetValue(value);
     }
 
-    private void Awake() => meshRenderer = GetComponentInChildren<MeshRenderer>();
+    private void Awake() => sprite = GetComponentInChildren<SpriteRenderer>();
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
@@ -55,38 +57,13 @@ public class XpGem : MonoBehaviour
     {
         value = v;
         int tier = v >= 25f ? 2 : v >= 5f ? 1 : 0;
-        if (tierMaterials != null && tierMaterials.Length > tier && meshRenderer != null)
-            meshRenderer.sharedMaterial = tierMaterials[tier];
-        transform.localScale = Vector3.one * (1f + tier * 0.35f);
-    }
-
-    // Gema con facetas (una copia girada) y un núcleo que brilla, del color de su valor. Sin partículas.
-    private void Decorate()
-    {
-        if (meshRenderer == null) return;
-        MeshFilter mf = meshRenderer.GetComponent<MeshFilter>();
-        if (mf == null) return;
-        Transform model = meshRenderer.transform;
-        var facets = new GameObject("Facetas");
-        facets.transform.SetParent(model, false);
-        facets.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
-        facets.transform.localScale = new Vector3(0.85f, 1.1f, 0.85f);
-        facets.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
-        var fr = facets.AddComponent<MeshRenderer>();
-        fr.sharedMaterial = meshRenderer.sharedMaterial;
-        fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        Color c = meshRenderer.sharedMaterial != null && meshRenderer.sharedMaterial.HasProperty("_BaseColor") ? meshRenderer.sharedMaterial.GetColor("_BaseColor") : Color.cyan;
-        var core = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(core.GetComponent<Collider>());
-        core.transform.SetParent(model, false);
-        core.transform.localScale = Vector3.one * 0.32f;
-        core.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
-        ItemFx.Paint(core, Color.Lerp(c, Color.white, 0.6f), 2.5f);
+        if (tierSprites != null && tierSprites.Length > tier && sprite != null)
+            sprite.sprite = tierSprites[tier];
+        transform.localScale = Vector3.one * size;
     }
 
     private void Start()
     {
-        Decorate();
         velocity = new Vector3(Random.Range(-2.5f, 2.5f), Random.Range(4f, 6f), Random.Range(-2.5f, 2.5f));
         bobOffset = Random.value * 10f;
 
@@ -104,7 +81,11 @@ public class XpGem : MonoBehaviour
         if (dt <= 0f)
             return;
 
-        transform.Rotate(0f, 120f * dt, 0f, Space.World);
+        // Siempre de frente a la cámara y con el brillo que late, como los orbes de Minecraft.
+        if (cam == null) cam = Camera.main;
+        if (cam != null) transform.rotation = cam.transform.rotation;
+        if (sprite != null)
+            sprite.color = Color.Lerp(Color.white, new Color(0.75f, 1f, 0.85f), (Mathf.Sin(Time.time * 6f + bobOffset) + 1f) * 0.5f);
 
         if (player != null)
         {

@@ -337,26 +337,12 @@ public class ChestUI : MonoBehaviour
         g.transform.SetSiblingIndex(rays.transform.GetSiblingIndex());
         glow = g.GetComponent<Image>();
         glow.raycastTarget = false;
-        glow.sprite = MakeGlowSprite();
+        glow.sprite = FxAssets.Sprite("cofre_brillo");
         var grt = (RectTransform)g.transform;
         grt.anchorMin = grt.anchorMax = rays.rectTransform.anchorMin;
         grt.pivot = new Vector2(0.5f, 0.5f);
         grt.anchoredPosition = rays.rectTransform.anchoredPosition;
         grt.sizeDelta = rays.rectTransform.sizeDelta * 1.1f;
-    }
-
-    private static Sprite MakeGlowSprite()
-    {
-        const int n = 64;
-        var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
-                t.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d)));
-            }
-        t.Apply();
-        return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
     }
 
     private IEnumerator Sparkles(Color c, int count)
@@ -390,19 +376,6 @@ public class ChestUI : MonoBehaviour
         if (ItemInventory.Instance != null)
             foreach (ItemDefinition i in ItemInventory.Instance.Items) if (i.active) n++;
         return n;
-    }
-
-    private IEnumerator Punch(RectTransform target, float strength)
-    {
-        for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime)
-        {
-            float k = 1f - t / 0.25f;
-            target.localScale = Vector3.one * (1f + strength * k * Mathf.Sin(t * 60f));
-            target.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 70f) * 8f * k);
-            yield return null;
-        }
-        target.localScale = Vector3.one;
-        target.localRotation = Quaternion.identity;
     }
 
     // ---- Cofre animado: tapa y base por separado (recortadas de los mismos sprites) ----
@@ -547,7 +520,7 @@ public class ChestUI : MonoBehaviour
         var rt = UiKit.Rect("Onda", (RectTransform)rays.transform.parent, rays.rectTransform.anchorMin, rays.rectTransform.anchorMax, new Vector2(0.5f, 0.5f),
             chestHome + Vector2.up * 20f, Vector2.one * 120f);
         var im = UiKit.Image(rt, c);
-        im.sprite = MakeRingSprite();
+        im.sprite = FxAssets.Sprite("cofre_aro");
         for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
         {
             float k = t / 0.6f;
@@ -620,21 +593,6 @@ public class ChestUI : MonoBehaviour
     }
 
     private static Sprite ringSprite;
-    private static Sprite MakeRingSprite()
-    {
-        if (ringSprite != null) return ringSprite;
-        const int n = 64;
-        var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
-                t.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - Mathf.Abs(d - 0.85f) * 9f)));
-            }
-        t.Apply();
-        ringSprite = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
-        return ringSprite;
-    }
 
     private IEnumerator PriceFx(int price)
     {

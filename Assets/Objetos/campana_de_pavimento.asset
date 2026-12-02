@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: campana_de_pavimento
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: campana_de_pavimento
+  displayName: Campana de Pavimento
+  description: "Al pisar 3 demonios distintos en 4 s: suena la campana y por 5 s tu onda gana +2 ondas, +50 % de da\xF1o y doble cadencia. Recarga 18 s."
+  quote: "La rescataron de un bache en Iztapalapa. Si suena, alguien est\xE1 a punto de llorar."
+  icon: {fileID: 21300000, guid: 9dcf2c3ea32b02daab6052f1a5b1c985, type: 3}
+  weight: 1
+  rarity: 3
+  maxCopies: 0
+  active: 0
+  cursed: 0

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: parpado_de_laton
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: parpado_de_laton
+  displayName: "P\xE1rpado de Lat\xF3n"
+  description: 'Mientras tengas escudo no escupes: guardas hasta 6 salvas. Cuando el escudo se rompe, el ojo se abre y las suelta todas en 1 s.'
+  quote: Nunca parpadea. Solo espera a que te rompan la cara para abrir el ojo y vengarse.
+  icon: {fileID: 21300000, guid: 93f5bd82401f0e55cbee75d49075fc12, type: 3}
+  weight: 1
+  rarity: 2
+  maxCopies: 0
+  active: 0
+  cursed: 1

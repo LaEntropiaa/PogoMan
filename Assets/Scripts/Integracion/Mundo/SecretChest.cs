@@ -245,7 +245,7 @@ public class SecretChest : MonoBehaviour
         ItemFx.Burst(Center, 80, 0.8f, Gold, fx, 7f, 0.3f, 1.2f);
         if (glow != null) { glow.intensity = 12f; glow.range = 18f; glow.color = new Color(0.85f, 0.9f, 1f); }
         Blizzard(fx);
-        audioSource.PlayOneShot(MakeWind(), GameSettings.SfxVolume);
+        audioSource.PlayOneShot(FxAssets.Clip("secreto_ventisca"), GameSettings.SfxVolume);
         CameraShake.Add(1.2f, 0.5f);
 
         // Texto grande, en dos renglones, que se escribe solo.
@@ -332,25 +332,4 @@ public class SecretChest : MonoBehaviour
         ps.Play();
     }
 
-    private static AudioClip MakeWind()
-    {
-        const int rate = 22050;
-        int n = rate * 6;
-        var d = new float[n];
-        var rng = new System.Random(77);
-        float lp = 0f, bp = 0f;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            float w = (float)rng.NextDouble() * 2f - 1f;
-            float gust = 0.5f + 0.5f * Mathf.PerlinNoise(t * 0.8f, 3f);
-            lp += (w - lp) * (0.02f + 0.06f * gust);
-            bp += (lp - bp) * 0.3f;
-            float env = Mathf.Clamp01(t / 0.6f) * Mathf.Clamp01((6f - t) / 1.5f);
-            d[i] = Mathf.Clamp((lp - bp) * 9f * gust * env + Mathf.Sin(2f * Mathf.PI * (420f + 120f * gust) * t) * 0.03f * env, -1f, 1f);
-        }
-        AudioClip c = AudioClip.Create("UltimaVentisca", n, 1, rate, false);
-        c.SetData(d, 0);
-        return c;
-    }
 }

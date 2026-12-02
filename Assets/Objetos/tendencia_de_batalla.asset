@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 742f2819ee425dfd7b97b4760b616fc1, type: 3}
+  m_Name: tendencia_de_batalla
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: tendencia_de_batalla
+  displayName: Tendencia de Batalla
+  description: "Siempre: +15 % de velocidad y la onda del pogo gana +1 onda, +15 % de cadencia y +15 % de da\xF1o."
+  quote: "Tu siguiente l\xEDnea es: \"\xA1Ahora vas a decir: este pogo est\xE1 mamado!\""
+  icon: {fileID: 21300000, guid: 6e982c5224e9098b180834f174ba6a86, type: 3}
+  weight: 1
+  rarity: 1
+  maxCopies: 0
+  active: 0
+  cursed: 0
